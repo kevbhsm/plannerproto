@@ -45,8 +45,8 @@ button.link{background:none;color:var(--acc);padding-inline:0}
 <div class="wrap" id="setup" hidden>
  <div><h1>Euer Planner</h1><p style="padding-top:8px">Ziele zu zweit schaffen, Level sammeln und eine Katze großziehen.</p></div>
  <p class="err" id="serr" role="alert" hidden></p>
- <form id="newf"><h2>Neu starten</h2><label>Dein Name<input id="n-a" maxlength="16" required autocomplete="off"></label><label>Name deiner Partnerin oder deines Partners<input id="n-j" maxlength="16" required autocomplete="off"></label><button class="main">Loslegen</button><p class="s" id="local">Der gemeinsame Speicher ist noch nicht eingerichtet. Alles bleibt vorerst auf diesem Gerät.</p></form>
- <form id="joinf"><h2>Mit Code beitreten</h2><p class="s">Den Code findest du auf dem anderen iPhone unter „Level“.</p><label>Code<input id="j-code" required autocomplete="off" autocapitalize="characters" spellcheck="false"></label><button class="main">Beitreten</button></form>
+ <form id="tokf"><h2>Mit GitHub verbinden</h2><p class="s">Füge hier den Zugangsschlüssel ein, der mit „github_pat_“ beginnt. Beide iPhones nutzen denselben. Er bleibt nur auf diesem Gerät.</p><label>Zugangsschlüssel<input id="n-t" type="password" required autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="main">Verbinden</button></form>
+ <form id="newf"><h2>Wer macht mit?</h2><label>Dein Name<input id="n-a" maxlength="16" required autocomplete="off"></label><label>Name deiner Partnerin oder deines Partners<input id="n-j" maxlength="16" required autocomplete="off"></label><button class="main">Loslegen</button><p class="s" id="local">Der gemeinsame Speicher ist noch nicht eingerichtet. Alles bleibt vorerst auf diesem Gerät.</p></form>
  <div id="whof" style="display:grid;gap:12px"></div>
 </div>
 <div id="app" hidden>
@@ -120,7 +120,7 @@ dialog form,#sheet[open]{display:grid;gap:12px}
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nf=n=>n.toLocaleString('de-DE');
 const AREAS=['Haushalt','Sport','Ernährung','Finanzen','Lesen'],RANKS=['Neuling','Entdecker','Macher','Könner','Meister','Legende'],QUEST=500;
 const zero=()=>Object.fromEntries(AREAS.map(a=>[a,0])),goal=(id,o,f,u,step,w,a)=>({id,o,f,u,step,w:[0,w],m:[0,Math.round(w*4.2)],y:[0,w*50]});
-const fresh=(a,j)=>({v:1,day:today(),names:{a,j},reward:'Zusammen essen gehen',tr:0,xp:{a:zero(),j:zero()},hh:{a:0,j:0},streak:{a:0,j:0},joker:{a:2,j:2},
+const fresh=(a,j)=>({v:1,rev:1,day:today(),names:{a,j},reward:'Zusammen essen gehen',tr:0,xp:{a:zero(),j:zero()},hh:{a:0,j:0},streak:{a:0,j:0},joker:{a:2,j:2},
  goals:[goal('g1','a','lesen','Seiten',10,70),goal('g6','j','lesen','Seiten',10,70),goal('g2','a','sport','Mal',1,6),goal('g3','j','sport','Mal',1,6),goal('g5','a','koch','Mal',1,5),goal('g4','j','koch','Mal',1,5)],
  tasks:[...[[27,'arbeit','Arbeitstag',''],[20,'sport','Sport','Sport'],[21,'essen','Essen','Ernährung'],[22,'geld','Ausgaben','Finanzen']].map(([id,q,t,a])=>({id,k:'q',q,t,a,ans:{},kud:{}})),
   {id:1,t:'10 Seiten lesen',a:'Lesen',k:'p',o:'a',xp:10,g:'g1'},{id:2,t:'10 Seiten lesen',a:'Lesen',k:'p',o:'j',xp:10,g:'g6'},
@@ -218,7 +218,7 @@ bereiche(){const p=S.me,o=ot(p),O=esc(nm(o)),ar=S.ar;
 level(){const p=S.me,x=lvl(total(p)),me=rankI(x.l),T=lvl(total('a')+total('j'));
  return`<section><h2>Ränge</h2><p class="s">Welche Katze als Nächstes kommt, siehst du erst, wenn du den Rang erreichst.</p><div class="badges">${RANKS.map((r,i)=>i>me?`<div class="lk">${secret(i)}<b>${r}</b><span class="s">ab Level ${i*10+1}</span></div>`:`<button data-act="pv" data-id="${i}" aria-pressed="${(pv??me)===i}">${badge(i)}<span>${r}</span><span class="s">ab Level ${i*10+1}</span></button>`).join('')}</div></section>
  <section style="gap:10px"><h2>Euer Team: Level ${T.l}</h2>${bar(T.cur,T.need)}${['a','j'].map(q=>{const l=lvl(total(q)).l;return`<div class="head"><span>${esc(label(q))}</span><span class="s">Level ${l}, ${rank(l)}</span></div>`}).join('')}</section>
- <section><div class="box"><h2>Einstellungen</h2>${['a','j'].map((q,i)=>`<label>Name ${i+1}<input data-name="${q}" id="nm-${q}" maxlength="16" value="${esc(S.names[q])}"></label>`).join('')}${cloud?`<p><b>Euer Code</b></p><p class="code">${esc(L0.code)}</p><p class="s">Damit tritt das andere iPhone bei. Wer den Code hat, sieht eure Daten. Bewahrt ihn gut auf.</p>${btn('code','','Code kopieren')}`:'<p class="s">Der gemeinsame Speicher ist noch nicht eingerichtet.</p>'}</div></section>`}};
+ <section><div class="box"><h2>Einstellungen</h2>${['a','j'].map((q,i)=>`<label>Name ${i+1}<input data-name="${q}" id="nm-${q}" maxlength="16" value="${esc(S.names[q])}"></label>`).join('')}${cloud?`<p><b>Verbindung</b></p><p class="s">Mit dem Schlüssel verbindest du das andere iPhone. Wer ihn hat, kann eure Daten lesen und ändern.</p>${btn('code','','Schlüssel kopieren')}<label>Neuen Schlüssel eintragen<input id="newtok" type="password" autocomplete="off" placeholder="Nur wenn der alte abgelaufen ist"></label>`:'<p class="s">Der gemeinsame Speicher ist noch nicht eingerichtet.</p>'}</div></section>`}};
 
 function render(){const f=document.activeElement,k=f?.dataset?.act&&[f.dataset.act,f.dataset.id],p=S.me,x=lvl(total(p)),i=pv??rankI(x.l),L=list(p);
  document.documentElement.style.setProperty('--rc',RC[i]);
@@ -257,23 +257,36 @@ const M={
 const apply=o=>{if(o.day<S.day&&(o.act==='tick'||o.act==='ans'||o.act==='unans'))return;const me=S.me;S.me=o.me;try{M[o.act](o)}finally{S.me=me}};
 
 // ---------- Speicher und Abgleich ----------
-const KEY='planner-app-1',UI=['me','tab','z','ar'],cfg=window.PLANNER_CONFIG||{},cloud=!!(cfg.url&&cfg.key);
-let L0=null,busy=false,more=false,state='';
-// L0 = {code, v: Version, base: letzter Stand vom Server, ops: noch nicht übertragene Änderungen, ui}
+const KEY='planner-app-1',UI=['me','tab','z','ar'],cfg=window.PLANNER_CONFIG||{},cloud=!!cfg.repo,FILE='planner.json';
+let L0=null,busy=false,more=false,state='',later;
+// L0 = {tok: Zugangsschlüssel, v: sha der Datei auf GitHub, tag: ETag, base: letzter Stand vom Server, ops: noch nicht übertragene Änderungen, ui}
 const copy=x=>JSON.parse(JSON.stringify(x)),shared=()=>{const d=copy(S);UI.forEach(k=>delete d[k]);return d};
 const uiNow=()=>S?Object.fromEntries(UI.map(k=>[k,S[k]])):L0.ui;
 const save=()=>{if(!L0||!S)return;L0.ui=uiNow();try{localStorage.setItem(KEY,JSON.stringify(L0))}catch(e){}};
 function build(){const ui=uiNow();S={...copy(L0.base),...ui};for(const o of L0.ops){roll(o.day);apply(o)}roll(today())}
-function run(act,o={}){roll(today());const op={act,me:S.me,day:S.day,...o};L0.ops.push(op);apply(op);if(!cloud){L0.base=shared();L0.ops=[]}save();sync()}
-async function rpc(fn,args){const c=new AbortController(),h=setTimeout(()=>c.abort(),12000);try{const r=await fetch(cfg.url.replace(/\/+$/,'')+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:cfg.key,'Content-Type':'application/json'},body:JSON.stringify(args),signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(h)}}
+function run(act,o={}){roll(today());const op={act,me:S.me,day:S.day,...o};L0.ops.push(op);apply(op);if(!cloud){L0.base=shared();L0.ops=[]}save();clearTimeout(later);later=setTimeout(sync,1500)}
+const enc=o=>{let b='';for(const c of new TextEncoder().encode(JSON.stringify(o)))b+=String.fromCharCode(c);return btoa(b)},dec=t=>JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt(0))));
+class Stop extends Error{}
+async function gh(tok,path,opt={},tag){const c=new AbortController(),h=setTimeout(()=>c.abort(),15000);
+ try{const r=await fetch('https://api.github.com/repos/'+cfg.repo+path,{cache:'no-store',signal:c.signal,...opt,headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+tok,...(tag?{'If-None-Match':tag}:{})}});
+  if(r.status===401)throw new Stop('Der Schlüssel ist ungültig oder abgelaufen. Trag unter „Level“ einen neuen ein.');if(r.status===403||r.status===429)throw new Stop('GitHub lehnt den Zugriff gerade ab. Prüfe die Rechte des Schlüssels oder warte ein paar Minuten.');return{s:r.status,tag:r.headers.get('etag'),j:r.status===304?null:await r.json().catch(()=>null)}}finally{clearTimeout(h)}}
+// Vor dem Einrichten: Ist das Repository erreichbar, privat und beschreibbar?
+async function check(tok){const r=await gh(tok,'');if(r.s!==200)throw new Stop('Der Schlüssel hat keinen Zugriff auf das Repository '+cfg.repo+'.');if(!r.j.private)throw new Stop('Das Repository '+cfg.repo+' ist öffentlich. Stell es erst auf privat, damit niemand eure Daten sieht.')}
+async function load(tok,tag){const r=await gh(tok,'/contents/'+FILE,{},tag);if(r.s===304)return{same:true};if(r.s===404)return null;if(r.s!==200)throw Error('HTTP '+r.s);return{v:r.j.sha,tag:r.tag,d:dec(r.j.content)}}
+// Speichert nur, wenn seit dem letzten Laden niemand anderes gespeichert hat.
+async function put(tok,v,d){const r=await gh(tok,'/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Stand '+d.day,content:enc(d),...(v?{sha:v}:{})})});if(r.s===200||r.s===201)return r.j.content.sha;if(r.s===409||r.s===422)return null;if(r.s===404)throw new Stop('Der Schlüssel darf in '+cfg.repo+' nichts speichern. Er braucht das Recht „Contents: Read and write“.');throw Error('HTTP '+r.s)}
 async function sync(){if(!cloud||!L0)return;if(busy){more=true;return}busy=true;const mine=L0;
- try{do{more=false;let r=await rpc('planner_load',{p_code:L0.code,p_known:L0.v});if(L0!==mine)return;if(!r&&L0.v===0){const n=L0.ops.length,d=shared();r=await rpc('planner_save',{p_code:L0.code,p_version:0,p_data:d});if(L0!==mine)return;if(r.ok){L0.v=r.v;L0.base=d;L0.ops.splice(0,n);save();r={v:r.v}}}
-   if(!r)throw Error('Code unbekannt');
-   if(r.d)take(r);
-   for(let i=0;i<6&&(L0.ops.length||S.day!==L0.base.day);i++){const n=L0.ops.length,d=shared();r=await rpc('planner_save',{p_code:L0.code,p_version:L0.v,p_data:d});if(L0!==mine)return;
-    if(r.ok){L0.v=r.v;L0.base=d;L0.ops.splice(0,n);save()}else take(r)}
-  }while(more);setState('')}catch(e){setState(L0.ops.length?'Offline. Deine Änderungen werden später übertragen.':'Keine Verbindung zum gemeinsamen Speicher.')}finally{busy=false}}
-function take(r){const p=S.me,b=lvl(total(p)).l;L0.v=r.v;L0.base=r.d;build();save();draw();if(!$('up').open)lvup(b,p)}
+ try{do{more=false;
+   for(let i=0;i<6;i++){const r=await load(L0.tok,i?null:L0.tag);if(L0!==mine)return;
+    if(!r&&L0.v)throw new Stop('Die Datei '+FILE+' fehlt im Repository.');
+    // GitHub liefert direkt nach dem Speichern manchmal kurz noch den alten Stand (rev kleiner).
+    if(r?.d&&r.v!==L0.v){if(r.d.rev<L0.base.rev)break;take(r)}else if(r?.d){L0.tag=r.tag;save()}
+    if(!L0.ops.length&&S.day===L0.base.day)break;
+    const n=L0.ops.length,d=shared();d.rev=L0.base.rev+1;const v=await put(L0.tok,L0.v,d);if(L0!==mine)return;
+    if(v){L0.v=v;L0.tag=null;L0.base=d;L0.ops.splice(0,n);save();break}
+    await new Promise(f=>setTimeout(f,400+Math.random()*900))}
+  }while(more);setState(L0.ops.length?'Deine Änderungen werden gleich übertragen.':'')}catch(e){setState(e instanceof Stop?e.message:L0.ops.length?'Offline. Deine Änderungen werden später übertragen.':'Keine Verbindung zu GitHub.')}finally{busy=false}}
+function take(r){const p=S.me,b=lvl(total(p)).l;L0.v=r.v;L0.tag=r.tag;L0.base=r.d;build();save();draw();if(!$('up').open)lvup(b,p)}
 // Nicht neu zeichnen, solange jemand tippt.
 function draw(){if(document.activeElement?.matches('main input')){document.activeElement.addEventListener('blur',()=>setTimeout(render),{once:true});return}render()}
 function setState(t){if(state===t)return;state=t;$('net').textContent=t;$('net').hidden=!t}
@@ -300,32 +313,32 @@ const A={
  menu(i,t){$('sheet').innerHTML=`<h2>${esc(t.t)}</h2>${menu(t).map(([a,n])=>btn(a,t.id,n)).join('')}<button data-close>Schließen</button>`;$('sheet').showModal()},
  pv(i){if(+i>rankI(lvl(total(S.me)).l))return;pv=pv===+i?null:+i;scrollTo(0,0)},me(i){S.me=i;pv=null;$('toast').hidden=true},ar(i){S.ar=i;scrollTo(0,0)},z(i){S.z=i},tab(i){S.tab=i;S.ar='';pv=null;scrollTo(0,0)},
  add(){$('f-z').value=S.tab==='heute'?S.z:'d';$('f-type').value=S.ar==='Haushalt'&&S.tab==='bereiche'?'s':'p';if(S.tab==='bereiche'&&S.ar)$('f-area').value=S.ar;eff();$('add').showModal()},
- async code(){try{await navigator.clipboard.writeText(L0.code);toast('Code kopiert.')}catch(e){toast('Kopieren ging nicht. Halte den Code gedrückt, um ihn zu markieren.')}}};
+ async code(){try{await navigator.clipboard.writeText(L0.tok);toast('Schlüssel kopiert. Schick ihn nur direkt an dein anderes iPhone.')}catch(e){toast('Kopieren ging nicht.')}}};
 $('sheet').addEventListener('click',e=>{const s=e.target.closest('[data-goal]');if(s){const n=Math.round(+$('gn').value);if(!(n>=1&&n<=2000))return;run('goal',{id:s.dataset.goal,n});render()}if(e.target.closest('button')||e.target===$('sheet'))$('sheet').close()},true);
 document.addEventListener('toggle',e=>{const k=e.target.dataset?.d;if(k)open[k]=e.target.open},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||!S)return;if(S.day<today()){roll(today());render();toast('Ein neuer Tag hat begonnen.');sync();return}const i=b.dataset.id,t=T(i);if(['tick','res','free','menu','danke','stark','five','again','del'].includes(b.dataset.act)&&!t){render();return}A[b.dataset.act](i,t);render()});
-document.addEventListener('change',e=>{const v=e.target.value?.trim();if(e.target.id==='reward')run('reward',{v});else if(e.target.dataset?.name&&v){run('name',{p:e.target.dataset.name,v});setTimeout(render)}});
+document.addEventListener('change',e=>{const v=e.target.value?.trim();if(e.target.id==='reward')run('reward',{v});else if(e.target.id==='newtok'&&v){L0.tok=v;L0.tag=null;e.target.value='';save();toast('Neuer Schlüssel ist eingetragen.');sync()}else if(e.target.dataset?.name&&v){run('name',{p:e.target.dataset.name,v});setTimeout(render)}});
 const eff=()=>{const z=$('f-z').value;$('f-xp').innerHTML=[[10,'Leicht'],[20,'Mittel'],[40,'Schwer'],...(BIG[z]?[[BIG[z],'Großes Ziel']]:[])].map(([x,n])=>`<option value="${x}">${n}, ${nf(x)} XP</option>`).join('');$('f-xp').value=BIG[z]||20};
 $('f-z').onchange=eff;$('f-no').onclick=()=>$('add').close();
 $('addf').onsubmit=e=>{e.preventDefault();const k=$('f-type').value,t=$('f-title').value.trim(),z=$('f-z').value;if(!t)return;if(S.tab==='heute')S.z=z;run('add',{t:{id:uid(),z,t,a:$('f-area').value,k,xp:+$('f-xp').value,own:true,rec:$('f-rep').value==='1',...(k==='p'?{o:S.me}:k==='t'?{both:{}}:{})}});e.target.reset();$('add').close();toast(`„${esc(t)}“ ist hinzugefügt.`);render()};
 $('f-area').innerHTML=AREAS.map(a=>`<option>${a}</option>`).join('');
 
 // ---------- Einrichtung ----------
-const newCode=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join('').replace(/(.{5})(?=.)/g,'$1-');
-const norm=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/(.{5})(?=.)/g,'$1-');
-function begin(code,v,d,me){L0={code,v,base:d,ops:[],ui:{me,tab:'heute',z:'d',ar:''}};S=null;build();save();show();sync()}
+function begin(tok,v,tag,d,me){L0={tok,v,tag,base:d,ops:[],ui:{me,tab:'heute',z:'d',ar:''}};S=null;build();save();show();sync()}
 function show(){$('setup').hidden=!!L0;$('app').hidden=!L0;if(L0)render()}
-const err=t=>{$('serr').textContent=t;$('serr').hidden=!t};
-$('newf').onsubmit=async e=>{e.preventDefault();err('');const a=$('n-a').value.trim(),j=$('n-j').value.trim(),code=newCode(),d=fresh(a,j);if(!a||!j)return;const b=e.submitter;b.disabled=true;
- try{let v=0;if(cloud){const r=await rpc('planner_save',{p_code:code,p_version:0,p_data:d});if(!r.ok)throw 0;v=r.v}begin(code,v,d,'a')}catch(x){err('Der gemeinsame Speicher ist nicht erreichbar. Prüfe die Verbindung und die Angaben in config.js.')}b.disabled=false};
-let found=null;
-$('joinf').onsubmit=async e=>{e.preventDefault();err('');const code=norm($('j-code').value),b=e.submitter;b.disabled=true;try{const r=await rpc('planner_load',{p_code:code,p_known:-1});if(!r)err('Diesen Code gibt es nicht. Prüfe, ob alle Zeichen stimmen.');else{found={code,...r};$('whof').innerHTML=`<h2>Wer bist du?</h2>${['a','j'].map(p=>`<button type="button" class="main" data-who="${p}">${esc(r.d.names[p])}</button>`).join('')}`}}catch(x){err('Der gemeinsame Speicher ist gerade nicht erreichbar.')}b.disabled=false};
-$('whof').onclick=e=>{const p=e.target.dataset.who;if(p)begin(found.code,found.v,found.d,p)};
-$('joinf').hidden=!cloud;$('local').hidden=cloud;
+const err=t=>{$('serr').textContent=t;$('serr').hidden=!t},bad=e=>err(e instanceof Stop?e.message.replace(' Trag unter „Level“ einen neuen ein.',''):'GitHub ist gerade nicht erreichbar. Prüfe deine Verbindung.');
+let tok='',found=null;
+const step=i=>['tokf','newf','whof'].forEach(x=>$(x).hidden=x!==i);
+const who2=()=>{$('whof').innerHTML=`<h2>Wer bist du?</h2>${['a','j'].map(p=>`<button type="button" class="main" data-who="${p}">${esc(found.d.names[p])}</button>`).join('')}`;step('whof')};
+$('tokf').onsubmit=async e=>{e.preventDefault();err('');tok=$('n-t').value.trim();const b=e.submitter;b.disabled=true;try{await check(tok);found=await load(tok);$('n-t').value='';if(found)who2();else step('newf')}catch(x){bad(x)}b.disabled=false};
+$('newf').onsubmit=async e=>{e.preventDefault();err('');const a=$('n-a').value.trim(),j=$('n-j').value.trim(),b=e.submitter;if(!a||!j)return;const d=fresh(a,j);b.disabled=true;
+ try{let v=null;if(cloud){v=await put(tok,null,d);if(!v){found=await load(tok);if(found){who2();err('Das andere iPhone war schneller. Wähle einfach deinen Namen.')}return}}begin(tok,v,null,d,'a')}catch(x){bad(x)}finally{b.disabled=false}};
+$('whof').onclick=e=>{const p=e.target.dataset.who;if(p)begin(tok,found.v,found.tag,found.d,p)};
+step(cloud?'tokf':'newf');$('local').hidden=cloud;
 try{L0=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(L0?.base){build();show();sync()}else{L0=null;show()}
 const wake=()=>{if(!S||document.hidden)return;if(S.day<today()){roll(today());draw()}sync()};
-document.addEventListener('visibilitychange',wake);addEventListener('online',wake);setInterval(wake,10000);
+document.addEventListener('visibilitychange',wake);addEventListener('online',wake);setInterval(wake,15000);
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
